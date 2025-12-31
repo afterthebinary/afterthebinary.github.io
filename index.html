@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Answer</title>
+  <meta property="og:title" content="Answer honestly." />
+  <meta property="og:description" content="" />
+  <meta property="og:image" content="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" />
+  <style>
+    body {
+      background: black;
+      color: white;
+      font-family: monospace;
+      text-align: center;
+      padding-top: 20vh;
+      transition: filter 0.5s ease;
+    }
+    input {
+      background: black;
+      color: white;
+      border: 1px solid white;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 1em;
+    }
+    #out {
+      margin-top: 2em;
+      min-height: 1.5em;
+    }
+  </style>
+</head>
+<body>
+
+<p>Answer honestly.</p>
+<input id="box" autocomplete="off" />
+
+<p id="out"></p>
+
+<script>
+let firstVisit = localStorage.getItem("firstVisit");
+if(!firstVisit){
+  localStorage.setItem("firstVisit", Date.now());
+  firstVisit = Date.now();
+}
+
+let elapsed = Date.now() - firstVisit;
+let waitTime = 6 * 60 * 60 * 1000; // 6 hours
+
+if(elapsed < waitTime){
+  let remaining = waitTime - elapsed;
+  let hours = Math.floor(remaining / (60 * 60 * 1000));
+  let minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+  
+  document.body.innerHTML = `
+    <p>You weren't ready.</p>
+    <p style="font-size:0.8em; margin-top:2em;">Return in ${hours}h ${minutes}m</p>
+  `;
+} else {
+  let tries = parseInt(localStorage.getItem("tries")) || 0;
+  let lastAnswer = localStorage.getItem("lastAnswer") || "";
+  let sameCount = parseInt(localStorage.getItem("sameCount")) || 0;
+
+  document.getElementById("box").addEventListener("keydown", e => {
+    if(e.key === "Enter") {
+      tries++;
+      let v = e.target.value.trim().toLowerCase();
+      let out = "";
+      if(v === lastAnswer) {
+        sameCount++;
+      } else {
+        sameCount = 0;
+      }
+      if(tries >= 50) {
+        document.body.innerHTML = `
+          <p>You're free.</p>
+          <p style="font-size:0.6em; margin-top:3em; opacity:0.3;">
+            [But you'll be back]
+          </p>
+        `;
+        localStorage.clear();
+        return;
+      }
+      if(v === "") {
+        out = tries < 3 ? "Silence is an answer too." : "You're stalling.";
+      } else if(v === "0" || v === "1") {
+        out = tries < 5 ? "Binary thinking won't save you." : "Still not enough.";
+      } else if(sameCount >= 3) {
+        out = "Repeating yourself changes nothing.";
+      } else if(v.length > 50) {
+        out = "Overexplaining is a defense mechanism.";
+      } else if(tries === 30) {
+        out = "There is no answer.<br><span style='font-size:0.7em;'>Or there is. Does it matter?</span>";
+      } else if(tries === 20) {
+        out = "Maybe you're asking the wrong question.";
+      } else if(tries > 15) {
+        out = "You're not looking for an answer. You're looking for permission.";
+      } else if(tries > 10) {
+        out = "You've been here too long.";
+      } else if(tries > 7) {
+        out = "You've been here before.";
+      } else if(v !== "0" && v !== "1" && v !== "") {
+        out = "Keep going.";
+      } else {
+        out = "Still not enough.";
+      }
+      document.getElementById("out").innerHTML = out;
+      localStorage.setItem("tries", tries);
+      localStorage.setItem("lastAnswer", v);
+      localStorage.setItem("sameCount", sameCount);
+      if(tries > 10) {
+        document.body.style.filter = `invert(${Math.min((tries - 10) * 5, 100)}%)`;
+      }
+      
+      e.target.value = "";
+    }
+  });
+}
+</script>
+
+</body>
+</html>
